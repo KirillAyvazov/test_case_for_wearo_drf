@@ -17,8 +17,6 @@
      • Эндпоинт: DELETE /products/:id
      • Удаляет товар по id.
 
-## Реализация этой задачи на FastAPI:
-    https://github.com/KirillAyvazov/test_case_for_wearo_fastapi
 
 ## Запуск проекта:
     Запуск в Docker контейнере. Для этого выполните следующие шаги:
