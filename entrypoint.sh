@@ -1,25 +1,26 @@
 #!/bin/sh
 
-# Функция для ожидания подключения к PostgreSQL
 wait_for_db() {
     echo "Ожидание готовности базы данных..."
 
-    # Пытаемся подключиться к БД в цикле
-    until python manage.py dbshell --command="SELECT 1;" >/dev/null 2>&1; do
-        echo "База данных недоступна — ждём 2 секунды..."
+    if ! command -v pg_isready >/dev/null; then
+        apt-get update && apt-get install -y postgresql-client
+    fi
+
+    until pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER"; do
+        echo "PostgreSQL не готов — ждём 2 секунды..."
         sleep 2
     done
 
-    echo "База данных готова!"
+    echo "PostgreSQL готов!"
 }
 
-# Шаг 1: Ждём, пока PostgreSQL запустится и примет подключения
+export DB_HOST DB_PORT DB_USER DB_NAME
+
 wait_for_db
 
-# Шаг 2: Применяем миграции (без интерактивного ввода)
 echo "Применяем миграции..."
 python manage.py migrate --noinput
 
-# Шаг 3: Запускаем основную команду (например, runserver)
 echo "Запуск Django-сервера..."
 exec "$@"

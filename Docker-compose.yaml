@@ -8,10 +8,8 @@ services:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-    command: >
-      postgres
-      -c listen_addresses='*'
-      -c port=5432
+      POSTGRES_INITDB_ARGS: "--auth-host=md5 --auth-local=md5"
+    command: postgres -c listen_addresses='*' -c port=5432
     ports:
       - "5432:5432"
     restart: unless-stopped
@@ -23,4 +21,6 @@ services:
       - "8000:8000"
     depends_on:
       - db
+    env_file:
+      - .env
     restart: unless-stopped
